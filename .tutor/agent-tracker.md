@@ -1,8 +1,8 @@
 # Tutor tracker (agent-owned)
 
 Mode: tutor
-Current: Level 1, step 1.12
-Last session: 2026-11-25, Checkpoint A (Step 1.11) passed! Lexer stage complete. Ready for Step 1.12 (Grammar in theory).
+Current: Level 1, step 1.15 (in progress)
+Last session: 2026-12-24, Completed Step 1.14 (AST in src/ast.rs, tests passing, explain-back & re-checks passed for move vs overwrite, Box heap ownership, and tuple vs struct variants). Starting Step 1.15 (parser skeleton).
 
 ## Diagnostic results
 | Topic | Rating (none, shaky, solid) | Evidence |
@@ -16,6 +16,13 @@ Last session: 2026-11-25, Checkpoint A (Step 1.11) passed! Lexer stage complete.
 |---|---|---|---|---|
 | 2026-11-11 | 1.4 | Position tracking can wait | Lexer is sole stage reading raw characters, coordinates must be captured at scan time | yes |
 | 2026-11-17 | 1.8 | Generic unwrap for Ok and Err | Result<T,E> has two distinct types; compile-time safety requires separate unwrapping or matching | yes |
+| 2026-12-18 | 1.12 | Higher precedence sits at the root of the tree | Trees evaluate bottom-up; tighter operations sit deeper so they run first | yes |
+| 2026-12-18 | 1.12 | CFG derivation wraps terminals inside-out | CFG rules only expand non-terminals top-down; recursion enables arbitrary nesting | yes |
+| 2026-12-22 | 1.13 | Unsure which non-terminal goes inside parentheses (`term` vs `expr`) | Brackets reset precedence back to the top rule (`expr`) so `+`/`-` can sit inside `*`/`/` | yes |
+| 2026-12-24 | 1.14 | Thought `left` needed `Box` because its computed value could exceed `i64` | Computed value is still `i64`; `Box<Expr>` is needed because the nested *type* has no fixed stack size at compile time | yes |
+| 2026-12-24 | 1.14 | Used `Expr::Int(1) + right` (E0369) to build an AST node | We are constructing the `Expr::Binary` tree node, not evaluating `+` on `Expr` values | yes |
+| 2026-12-24 | 1.14 | Thought non-`Copy` assignment overwrites `op1` with `op2` at runtime | Move invalidates `op1` at compile time (`use of moved value`); no overwrite or runtime surprise | yes |
+| 2026-12-24 | 1.14 | Thought `{ ... }` puts data on the heap and `( ... )` puts it on the stack | `{}` vs `()` is just named vs unnamed fields; `Box<T>` is what allocates on the heap | yes |
 
 ## Question log (one line each)
 | Date | Step | Question type | Result (right, partly, wrong) |
@@ -30,11 +37,17 @@ Last session: 2026-11-25, Checkpoint A (Step 1.11) passed! Lexer stage complete.
 | 2026-11-24 | 1.9 | Explain: CLI vs library split, pipeline observability, argv[0] | right |
 | 2026-11-25 | 1.10 | Explain: golden tests, invalid inputs, integration test visibility | partly |
 | 2026-11-25 | 1.11 | Checkpoint A: tokens vs lexemes, maximal munch, positions, Result errors, explain-back | right |
+| 2026-12-18 | 1.12 | Explain/Predict: precedence, CFGs, ambiguity, associativity | partly |
+| 2026-12-22 | 1.13 | Design/Explain: EBNF grammar rules (assisted, rung 4) and `%` variant check | right |
+| 2026-12-24 | 1.14 | Explain/Predict: AST purpose, enum variants, stack vs heap, Box<Expr>, flat-tree check | partly |
+| 2026-12-24 | 1.14 | Re-check: move compile error, Box<T> heap vs tuple/struct syntax | right |
 
 ## Decisions confirmed by the owner
 - Language: Rust
 - Repo layout: standard Cargo project
+- Teaching style: include visuals (ASCII trees, memory diagrams, side-by-side maps) by default
 
 ## Next session plan
-1. Step 1.12: Grammar in theory (context-free grammars, precedence, associativity).
-2. Step 1.13: Write the EBNF (`docs/grammar.ebnf`).
+1. Step 1.15: Parser skeleton (`src/parser.rs`) — `Parser` struct over `Vec<Token>`, `new`, `peek`, `advance`.
+2. Step 1.16: Primary expressions (`INT` and `"(" expr ")"`).
+(Note: Step 1.14 changes are still uncommitted; README checkbox for 1.14 is still unchecked.)

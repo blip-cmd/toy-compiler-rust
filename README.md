@@ -75,9 +75,9 @@ Execution / Bytecode / Machine Code
 - [x] 1.9 Dump tokens (`--dump-tokens`)
 - [x] 1.10 Lexer golden tests
 - [x] 1.11 Checkpoint A
-- [] 1.12 Grammar in theory
-- [] 1.13 Write the EBNF (`docs/grammar.ebnf`)
-- [] 1.14 The AST (`src/ast.rs`)
+- [x] 1.12 Grammar in theory
+- [x] 1.13 Write the EBNF (`docs/grammar.ebnf`)
+- [x] 1.14 The AST (`src/ast.rs`)
 - [] 1.15 Parser skeleton
 - [] 1.16 Primary expressions
 - [] 1.17 Precedence and associativity
