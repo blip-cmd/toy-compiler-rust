@@ -78,8 +78,8 @@ Execution / Bytecode / Machine Code
 - [x] 1.12 Grammar in theory
 - [x] 1.13 Write the EBNF (`docs/grammar.ebnf`)
 - [x] 1.14 The AST (`src/ast.rs`)
-- [] 1.15 Parser skeleton
-- [] 1.16 Primary expressions
+- [x] 1.15 Parser skeleton
+- [x] 1.16 Primary expressions
 - [] 1.17 Precedence and associativity
 - [] 1.18 Parse errors
 - [] 1.19 Dump AST (`--dump-ast`)43

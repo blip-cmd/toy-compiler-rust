@@ -1,8 +1,8 @@
 # Tutor tracker (agent-owned)
 
 Mode: tutor
-Current: Level 1, step 1.15 (in progress)
-Last session: 2026-12-24, Completed Step 1.14 (AST in src/ast.rs, tests passing, explain-back & re-checks passed for move vs overwrite, Box heap ownership, and tuple vs struct variants). Starting Step 1.15 (parser skeleton).
+Current: Level 1, step 1.17 (next)
+Last session: 2026-12-25, Completed Steps 1.15 (parser skeleton: new, peek, advance) and 1.16 (parse_primary for Int and LParen/RParen with temporary parse_expr placeholder, plus unit tests). Ready for Step 1.17 (precedence and associativity: parse_term and parse_expr).
 
 ## Diagnostic results
 | Topic | Rating (none, shaky, solid) | Evidence |
@@ -23,6 +23,7 @@ Last session: 2026-12-24, Completed Step 1.14 (AST in src/ast.rs, tests passing,
 | 2026-12-24 | 1.14 | Used `Expr::Int(1) + right` (E0369) to build an AST node | We are constructing the `Expr::Binary` tree node, not evaluating `+` on `Expr` values | yes |
 | 2026-12-24 | 1.14 | Thought non-`Copy` assignment overwrites `op1` with `op2` at runtime | Move invalidates `op1` at compile time (`use of moved value`); no overwrite or runtime surprise | yes |
 | 2026-12-24 | 1.14 | Thought `{ ... }` puts data on the heap and `( ... )` puts it on the stack | `{}` vs `()` is just named vs unnamed fields; `Box<T>` is what allocates on the heap | yes |
+| 2026-12-25 | 1.15 | Unsure why `pos + 1 < len` works (thought it skipped index 0) | `pos + 1` checks if the *next* index is still inside the list before moving; `pos` still starts at 0 | yes |
 
 ## Question log (one line each)
 | Date | Step | Question type | Result (right, partly, wrong) |
@@ -41,13 +42,15 @@ Last session: 2026-12-24, Completed Step 1.14 (AST in src/ast.rs, tests passing,
 | 2026-12-22 | 1.13 | Design/Explain: EBNF grammar rules (assisted, rung 4) and `%` variant check | right |
 | 2026-12-24 | 1.14 | Explain/Predict: AST purpose, enum variants, stack vs heap, Box<Expr>, flat-tree check | partly |
 | 2026-12-24 | 1.14 | Re-check: move compile error, Box<T> heap vs tuple/struct syntax | right |
+| 2026-12-25 | 1.15 | Design/Build: Parser struct, `&Token` peek, `advance()` clamping, `#[cfg(test)]`, unit test passing | right |
+| 2026-12-25 | 1.16 | Build/Explain: `parse_primary` for `Int` and `(` `expr` `)`, `?` shorthand, `parses_int_and_parens` test | right |
 
 ## Decisions confirmed by the owner
 - Language: Rust
 - Repo layout: standard Cargo project
 - Teaching style: include visuals (ASCII trees, memory diagrams, side-by-side maps) by default
+- Pacing preference (2026-12-25): use plain, everyday words, concrete step-by-step traces, tiny code pieces, and at most one simple question at a time
 
 ## Next session plan
-1. Step 1.15: Parser skeleton (`src/parser.rs`) — `Parser` struct over `Vec<Token>`, `new`, `peek`, `advance`.
-2. Step 1.16: Primary expressions (`INT` and `"(" expr ")"`).
-(Note: Step 1.14 changes are still uncommitted; README checkbox for 1.14 is still unchecked.)
+1. Step 1.17: Precedence and associativity (`parse_term` for `*`/`/` and `parse_expr` for `+`/`-`, replacing temporary `parse_expr` placeholder).
+2. Step 1.18: Parse errors (also update `parse_primary` fallback error message to mention `'('`).
