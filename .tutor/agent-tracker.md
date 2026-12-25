@@ -1,8 +1,8 @@
 # Tutor tracker (agent-owned)
 
 Mode: tutor
-Current: Level 1, step 1.17 (next)
-Last session: 2026-12-25, Completed Steps 1.15 (parser skeleton: new, peek, advance) and 1.16 (parse_primary for Int and LParen/RParen with temporary parse_expr placeholder, plus unit tests). Ready for Step 1.17 (precedence and associativity: parse_term and parse_expr).
+Current: Level 1, step 1.20 (in review, assisted)
+Last session: 2026-12-25, Added Step 1.20 tree-walking evaluator in src/eval.rs (with checked arithmetic + division-by-zero checks + end-to-end unit tests) and wired direct evaluation into src/main.rs for owner review.
 
 ## Diagnostic results
 | Topic | Rating (none, shaky, solid) | Evidence |
@@ -24,6 +24,7 @@ Last session: 2026-12-25, Completed Steps 1.15 (parser skeleton: new, peek, adva
 | 2026-12-24 | 1.14 | Thought non-`Copy` assignment overwrites `op1` with `op2` at runtime | Move invalidates `op1` at compile time (`use of moved value`); no overwrite or runtime surprise | yes |
 | 2026-12-24 | 1.14 | Thought `{ ... }` puts data on the heap and `( ... )` puts it on the stack | `{}` vs `()` is just named vs unnamed fields; `Box<T>` is what allocates on the heap | yes |
 | 2026-12-25 | 1.15 | Unsure why `pos + 1 < len` works (thought it skipped index 0) | `pos + 1` checks if the *next* index is still inside the list before moving; `pos` still starts at 0 | yes |
+| 2026-12-25 | 1.17 | Thought both `(8 - 3) - 2` and `8 - (3 - 2)` give the same answer | Subtraction and division depend on grouping; same-level operators group left to right (left-associative), verified on `20 / 10 / 2` | yes |
 
 ## Question log (one line each)
 | Date | Step | Question type | Result (right, partly, wrong) |
@@ -44,6 +45,10 @@ Last session: 2026-12-25, Completed Steps 1.15 (parser skeleton: new, peek, adva
 | 2026-12-24 | 1.14 | Re-check: move compile error, Box<T> heap vs tuple/struct syntax | right |
 | 2026-12-25 | 1.15 | Design/Build: Parser struct, `&Token` peek, `advance()` clamping, `#[cfg(test)]`, unit test passing | right |
 | 2026-12-25 | 1.16 | Build/Explain: `parse_primary` for `Int` and `(` `expr` `)`, `?` shorthand, `parses_int_and_parens` test | right |
+| 2026-12-25 | 1.17 | Pre-check/Build/Review: left-associativity (`8-3-2`, `20/10/2`), loop vs right-recursion, `parse_term` and `parse_expr` implemented and passing | partly |
+| 2026-12-25 | 1.18 | Assisted (code written for owner review): `parse()` trailing-token check and error position tests | right |
+| 2026-12-25 | 1.19 | Assisted (CLI written for owner review): `--dump-ast` in `src/main.rs` | right |
+| 2026-12-25 | 1.20 | Assisted (written for owner review): `eval(&Expr)` in `src/eval.rs` and CLI evaluation | right |
 
 ## Decisions confirmed by the owner
 - Language: Rust
@@ -52,5 +57,5 @@ Last session: 2026-12-25, Completed Steps 1.15 (parser skeleton: new, peek, adva
 - Pacing preference (2026-12-25): use plain, everyday words, concrete step-by-step traces, tiny code pieces, and at most one simple question at a time
 
 ## Next session plan
-1. Step 1.17: Precedence and associativity (`parse_term` for `*`/`/` and `parse_expr` for `+`/`-`, replacing temporary `parse_expr` placeholder).
-2. Step 1.18: Parse errors (also update `parse_primary` fallback error message to mention `'('`).
+1. Step 1.21: End-to-end golden tests and CI (`.github/workflows/ci.yml`).
+2. Step 1.22: Checkpoint B and tag `v0.1`.
