@@ -1,0 +1,5 @@
+error: expected an integer or '(', found Eof
+  --> line 1, col 4:
+   |
+ 1 | 1 +
+   |    ^

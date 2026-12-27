@@ -1,0 +1,5 @@
+error: expected ')', found Eof
+  --> line 1, col 7:
+   |
+ 1 | (1 + 2
+   |       ^

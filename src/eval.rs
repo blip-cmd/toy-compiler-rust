@@ -9,14 +9,21 @@ pub fn eval(expr: &Expr) -> Result<i64, CompileError> {
             let r = eval(right)?;
 
             match op {
-                BinOp::Add => l.checked_add(r).ok_or_else(|| runtime_error("integer overflow in addition")),
-                BinOp::Sub => l.checked_sub(r).ok_or_else(|| runtime_error("integer overflow in subtraction")),
-                BinOp::Mul => l.checked_mul(r).ok_or_else(|| runtime_error("integer overflow in multiplication")),
+                BinOp::Add => l
+                    .checked_add(r)
+                    .ok_or_else(|| runtime_error("integer overflow in addition")),
+                BinOp::Sub => l
+                    .checked_sub(r)
+                    .ok_or_else(|| runtime_error("integer overflow in subtraction")),
+                BinOp::Mul => l
+                    .checked_mul(r)
+                    .ok_or_else(|| runtime_error("integer overflow in multiplication")),
                 BinOp::Div => {
                     if r == 0 {
                         return Err(runtime_error("division by zero"));
                     }
-                    l.checked_div(r).ok_or_else(|| runtime_error("integer overflow in division"))
+                    l.checked_div(r)
+                        .ok_or_else(|| runtime_error("integer overflow in division"))
                 }
             }
         }

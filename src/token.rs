@@ -11,13 +11,13 @@ pub enum TokenKind {
 }
 
 #[derive(Debug, PartialEq)]
-pub struct Token{
+pub struct Token {
     pub kind: TokenKind,
     pub line: usize,
     pub col: usize,
 }
 
-impl Token{
+impl Token {
     pub fn new(kind: TokenKind, line: usize, col: usize) -> Self {
         Self { kind, line, col }
     }

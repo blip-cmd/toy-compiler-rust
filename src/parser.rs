@@ -1,6 +1,6 @@
-use crate::token::{Token, TokenKind};
-use crate::ast::{Expr, BinOp};
+use crate::ast::{BinOp, Expr};
 use crate::lexer::CompileError;
+use crate::token::{Token, TokenKind};
 
 pub struct Parser {
     tokens: Vec<Token>,
@@ -9,51 +9,50 @@ pub struct Parser {
 
 impl Parser {
     pub fn new(tokens: Vec<Token>) -> Self {
-        Self {tokens, pos:0}
+        Self { tokens, pos: 0 }
     }
 
-    pub fn peek(&self) -> &Token{
+    pub fn peek(&self) -> &Token {
         &self.tokens[self.pos]
     }
 
-    pub fn advance(&mut self) -> &Token{
+    pub fn advance(&mut self) -> &Token {
         let current_pos = self.pos;
-        if self.pos + 1 < self.tokens.len(){
-            self.pos +=1;
+        if self.pos + 1 < self.tokens.len() {
+            self.pos += 1;
         }
         &self.tokens[current_pos]
     }
 
     pub fn parse_primary(&mut self) -> Result<Expr, CompileError> {
         let token = self.peek();
-        match token.kind{
+        match token.kind {
             TokenKind::Int(n) => {
                 self.advance();
                 Ok(Expr::Int(n))
             }
-            TokenKind::LParen=>{
+            TokenKind::LParen => {
                 self.advance();
-                let expr= self.parse_expr()?; //thё? is the shorthand to raise an error else unfold ok val into expr
+                let expr = self.parse_expr()?; //thё? is the shorthand to raise an error else unfold ok val into expr
                 let next = self.peek();
-                if next.kind == TokenKind::RParen{
+                if next.kind == TokenKind::RParen {
                     self.advance();
                     Ok(expr)
                 } else {
-                    Err(CompileError { message: format!("expected ')', found {:?}",next.kind),
-                    line: next.line, 
-                    col: next.col,
-                })
+                    Err(CompileError {
+                        message: format!("expected ')', found {:?}", next.kind),
+                        line: next.line,
+                        col: next.col,
+                    })
                 }
             }
-            _ => Err(CompileError{
-                message: format!("expected an integer or '(', found {:?}", token.kind), 
+            _ => Err(CompileError {
+                message: format!("expected an integer or '(', found {:?}", token.kind),
                 line: token.line,
                 col: token.col,
             }),
-
+        }
     }
-
-}
 
     pub fn parse(&mut self) -> Result<Expr, CompileError> {
         let expr = self.parse_expr()?;
@@ -71,36 +70,42 @@ impl Parser {
 
     pub fn parse_expr(&mut self) -> Result<Expr, CompileError> {
         let mut left = self.parse_term()?;
-        loop{
+        loop {
             let op = match self.peek().kind {
                 TokenKind::Plus => BinOp::Add,
                 TokenKind::Minus => BinOp::Sub,
-                _ => break
+                _ => break,
             };
             self.advance();
             let right = self.parse_term()?;
-            left = Expr::Binary{left: Box::new(left), op, right: Box::new(right)};
+            left = Expr::Binary {
+                left: Box::new(left),
+                op,
+                right: Box::new(right),
+            };
         }
         Ok(left)
     }
 
     pub fn parse_term(&mut self) -> Result<Expr, CompileError> {
         let mut left = self.parse_primary()?;
-        loop{
+        loop {
             let op = match self.peek().kind {
                 TokenKind::Star => BinOp::Mul,
                 TokenKind::Slash => BinOp::Div,
-                _ => break
+                _ => break,
             };
             self.advance();
             let right = self.parse_primary()?;
-            left = Expr::Binary{left: Box::new(left), op, right: Box::new(right)};
+            left = Expr::Binary {
+                left: Box::new(left),
+                op,
+                right: Box::new(right),
+            };
         }
         Ok(left)
     }
-
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -125,7 +130,7 @@ mod tests {
         assert_eq!(parser.peek().kind, TokenKind::Eof);
     }
 
-        #[test]
+    #[test]
     fn parses_int_and_parens() {
         // 42
         let mut p = Parser::new(vec![
@@ -153,7 +158,7 @@ mod tests {
         ]);
         assert!(p.parse_primary().is_err());
     }
-        #[test]
+    #[test]
     fn parses_precedence_and_associativity() {
         // 1 + 2 * 3  ->  1 + (2 * 3)
         let mut p = Parser::new(vec![

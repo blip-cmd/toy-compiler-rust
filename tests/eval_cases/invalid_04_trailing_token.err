@@ -1,0 +1,5 @@
+error: unexpected trailing token: RParen
+  --> line 1, col 7:
+   |
+ 1 | 1 + 2 )
+   |       ^
