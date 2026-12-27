@@ -1,8 +1,8 @@
 # Tutor tracker (agent-owned)
 
 Mode: tutor
-Current: Level 1, step 1.20 (in review, assisted)
-Last session: 2026-12-25, Added Step 1.20 tree-walking evaluator in src/eval.rs (with checked arithmetic + division-by-zero checks + end-to-end unit tests) and wired direct evaluation into src/main.rs for owner review.
+Current: Level 1 complete (ready to commit 1.21-1.22, tag v0.1, and start Level 2)
+Last session: 2026-12-26, Passed Checkpoint B (5/5 whole-pipeline questions: stage dataflow, brackets/precedence, Box<Expr>, error stage boundaries, topic-to-file mapping). Created LESSONS.md and updated README overview for v0.1.
 
 ## Diagnostic results
 | Topic | Rating (none, shaky, solid) | Evidence |
@@ -25,6 +25,8 @@ Last session: 2026-12-25, Added Step 1.20 tree-walking evaluator in src/eval.rs 
 | 2026-12-24 | 1.14 | Thought `{ ... }` puts data on the heap and `( ... )` puts it on the stack | `{}` vs `()` is just named vs unnamed fields; `Box<T>` is what allocates on the heap | yes |
 | 2026-12-25 | 1.15 | Unsure why `pos + 1 < len` works (thought it skipped index 0) | `pos + 1` checks if the *next* index is still inside the list before moving; `pos` still starts at 0 | yes |
 | 2026-12-25 | 1.17 | Thought both `(8 - 3) - 2` and `8 - (3 - 2)` give the same answer | Subtraction and division depend on grouping; same-level operators group left to right (left-associative), verified on `20 / 10 / 2` | yes |
+| 2026-12-26 | 1.20 | Thought `?` panics on `Err` (mixed up `?` with `.unwrap()`) | `.unwrap()` panics/crashes on `Err`; `?` does `return Err(e)` safely without panicking so the caller can handle it | yes |
+| 2026-12-26 | 1.22 | Thought `eval` calls `Parser` which calls `Lexer` | `main` runs a one-way assembly line (`Lexer -> Parser -> eval`) passing plain data structures so stages stay decoupled | yes |
 
 ## Question log (one line each)
 | Date | Step | Question type | Result (right, partly, wrong) |
@@ -49,6 +51,8 @@ Last session: 2026-12-25, Added Step 1.20 tree-walking evaluator in src/eval.rs 
 | 2026-12-25 | 1.18 | Assisted (code written for owner review): `parse()` trailing-token check and error position tests | right |
 | 2026-12-25 | 1.19 | Assisted (CLI written for owner review): `--dump-ast` in `src/main.rs` | right |
 | 2026-12-25 | 1.20 | Assisted (written for owner review): `eval(&Expr)` in `src/eval.rs` and CLI evaluation | right |
+| 2026-12-26 | 1.21 | Assisted (delegable harness/CI): end-to-end golden suite (`tests/eval_cases/`) + `.github/workflows/ci.yml` + `cargo fmt` | right |
+| 2026-12-26 | 1.22 | Checkpoint B: 5-question whole-pipeline quiz + `LESSONS.md` | right |
 
 ## Decisions confirmed by the owner
 - Language: Rust
@@ -57,5 +61,5 @@ Last session: 2026-12-25, Added Step 1.20 tree-walking evaluator in src/eval.rs 
 - Pacing preference (2026-12-25): use plain, everyday words, concrete step-by-step traces, tiny code pieces, and at most one simple question at a time
 
 ## Next session plan
-1. Step 1.21: End-to-end golden tests and CI (`.github/workflows/ci.yml`).
-2. Step 1.22: Checkpoint B and tag `v0.1`.
+1. Commit Steps 1.21-1.22, create git tag `v0.1`, and push (`git push && git push --tags`).
+2. Expand Level 2 (Variables and statements: `let`, assignment, `print`, unary minus, symbol table) into concrete steps for owner approval.

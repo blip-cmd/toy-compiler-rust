@@ -18,4 +18,6 @@ weak to me:
 - Rust types
 - heap
 
+{:#?} means pretty-printing a value using the Debug trait, formatting the output with indentation and newlines for better readability (e.g., when using println!("{:#?}", value)).
+
 PROMPT: a crisp breakdown of every item

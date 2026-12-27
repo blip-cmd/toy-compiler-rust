@@ -1,3 +1,21 @@
+# The Extended Backus-Naur From of the grammar
 expr    = term ( ("+" | "-") term )* ;
 term    = primary ( ( "*" | "/" |"%" ) primary )* ;
 primary = INT | "(" expr ")" ;
+
+# English
+An expr is: one term, followed by zero or more repetitions of (+ or -, then another term). Examples: 5, 5 + 2, 8 - 3 + 1.
+A term is: one primary, followed by zero or more repetitions of (*, /, or %, then another primary). Examples: 4, 2 * 3, 20 / 10 * 2.
+A primary is: either an integer (INT), or an opening bracket ( followed by a full expr and a closing bracket ). Examples: 42, (1 + 2).
+
+# Quick symbol key
+= means "is defined as"
+| means "or"
+( ... )* means "repeat what is inside zero or more times"
+";" marks the end of the rule
+
+# History
+**Extended Backus-Naur Form.**
+
+- **Backus and Naur** were the two computer scientists (John Backus and Peter Naur) who invented the original notation (`BNF`) around 1960 to write down programming language grammar rules cleanly.
+- **Extended** just means it adds handy shortcuts like `*` ("zero or more"), `+` ("one or more"), and `?` ("optional") so you do not have to write extra helper rules for loops.

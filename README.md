@@ -1,8 +1,10 @@
 # Toy Compiler in Rust
 
-A small compiler built from scratch in Rust, with no parser generators or other external crates, to learn compiler engineering one stage at a time.
+[![CI](https://github.com/blip-cmd/toy-compiler-rust/actions/workflows/ci.yml/badge.svg)](https://github.com/blip-cmd/toy-compiler-rust/actions/workflows/ci.yml)
 
-**Status: in progress.** The lexer for an integer arithmetic language works and has unit tests. The parser, semantic analysis and evaluation are planned and not written yet. The checklist below tracks every step.
+My small compiler designed and built in Rust, with no parser generators or other external crates, to learn compiler engineering one stage at a time.
+
+**Status: Level 1 (`v0.1`) complete.** The integer arithmetic calculator runs end to end (lexer, recursive-descent parser, AST, tree-walking evaluator, golden test suites, and CI). Semantic analysis, variables, control flow, and bytecode IR come in later levels. The checklist below tracks every step.
 
 Rust was chosen for explicit memory layout, algebraic data types (`enum`) and exhaustive pattern matching (`match`).
 
@@ -11,9 +13,12 @@ Rust was chosen for explicit memory layout, algebraic data types (`enum`) and ex
 ## What works today
 
 - Tokens: integers (`i64`), `+ - * /`, parentheses and end of file, defined in [src/token.rs](src/token.rs).
-- A hand-written lexer that records the line and column of every token, in [src/lexer.rs](src/lexer.rs).
-- Errors as values: unexpected characters and integers too large for `i64` return a `CompileError`, rendered with the source line and a caret.
-- A short language spec with valid and invalid inputs, in [docs/spec.md](docs/spec.md).
+- A hand-written lexer with 1-based line and column tracking and integer overflow checks, in [src/lexer.rs](src/lexer.rs).
+- EBNF grammar ([docs/grammar.ebnf](docs/grammar.ebnf)), recursive AST ([src/ast.rs](src/ast.rs)), and a recursive-descent parser with operator precedence, left-associativity, and trailing-token checks ([src/parser.rs](src/parser.rs)).
+- A tree-walking evaluator with division-by-zero and checked-overflow handling, in [src/eval.rs](src/eval.rs).
+- Errors as values: invalid syntax and bad tokens return a `CompileError` rendered with the source line and a caret; runtime errors exit cleanly without panicking.
+- Lexer and end-to-end golden test suites in [tests/golden.rs](tests/golden.rs), plus GitHub Actions CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) running `rustfmt`, `clippy -D warnings`, and `cargo test`.
+- Stage-by-stage notes in [LESSONS.md](LESSONS.md) and language spec in [docs/spec.md](docs/spec.md).
 
 ## Tech stack
 
@@ -24,15 +29,15 @@ Rust (2024 edition), Cargo, no dependencies.
 ```bash
 git clone https://github.com/blip-cmd/toy-compiler-rust.git
 cd toy-compiler-rust
-cargo test   # lexer unit tests
-cargo run    # prints sample tokens
+cargo test                              # unit + golden tests
+cargo run -- "12 + 3 * (4 - 1)"         # evaluates and prints 21
+cargo run -- --dump-tokens "1 + 2"      # prints lexer tokens
+cargo run -- --dump-ast "1 + 2 * 3"     # pretty-prints the AST
 ```
 
-## What I would improve next
+## What comes next (Level 2)
 
-- Connect the lexer to the command line with `--dump-tokens`.
-- Add golden tests for the lexer and run `cargo test` in CI.
-- Write the grammar, then the AST, a precedence-aware parser and a tree-walking evaluator.
+- Variables (`let`, assignment), `print` statements, unary minus (`-3`), and a symbol table / environment.
 
 ## Planned architecture
 
@@ -82,7 +87,9 @@ Execution / Bytecode / Machine Code
 - [x] 1.16 Primary expressions
 - [x] 1.17 Precedence and associativity
 - [/] 1.18 Parse errors
-- [] 1.19 Dump AST (`--dump-ast`)43
-- [] 1.20 Tree-walking evaluator
-- [] 1.21 End-to-end tests and CI
-- [] 1.22 Checkpoint B and tag `v0.1`
+- [/] 1.19 Dump AST (`--dump-ast`)43
+- [/] 1.20 Tree-walking evaluator
+- [/] 1.21 End-to-end tests and CI
+- [x] 1.22 Checkpoint B and tag `v0.1`
+
+"[/]" means i didn't hand type code's syntax for the majority of that edit. 
